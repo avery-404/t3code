@@ -14,4 +14,26 @@ describe("resolveLocaleSelection", () => {
       formattingLocale,
     });
   });
+
+  // 目錄有 zh-TW 時：各種繁體標籤都要對到 zh-TW，簡體標籤仍對到 zh
+  it.each([
+    [["zh-TW", "en-US"], "zh-TW", "zh-TW"],
+    [["zh-Hant-TW", "en-US"], "zh-TW", "zh-Hant-TW"],
+    [["zh-HK", "en-US"], "zh-TW", "zh-HK"],
+    [["zh-CN", "en-US"], "zh", "zh-CN"],
+    [["zh-Hans-CN", "en-US"], "zh", "zh-Hans-CN"],
+  ] as const)(
+    "with zh-TW supported, system languages %j",
+    (systemLocales, catalogLocale, formattingLocale) => {
+      expect(
+        resolveLocaleSelection("system", systemLocales, [...SUPPORTED, "zh-TW"], "en"),
+      ).toEqual({ catalogLocale, formattingLocale });
+    },
+  );
+
+  it("an explicit zh-TW setting is kept", () => {
+    expect(
+      resolveLocaleSelection("zh-TW", ["en-US"], [...SUPPORTED, "zh-TW"], "en").catalogLocale,
+    ).toBe("zh-TW");
+  });
 });

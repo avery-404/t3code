@@ -13,6 +13,8 @@ const NATIVE_LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   ru: "Русский",
   sv: "Svenska",
   zh: "中文（简体）",
+  // 繁體中文（台灣）；用自己的語言顯示，讓使用者在任何介面語言下都找得到
+  "zh-TW": "中文（繁體）",
 };
 
 export function nativeLanguageName(locale: string): string {
@@ -31,7 +33,12 @@ function matchSupportedLocale(tag: string, supported: ReadonlyArray<string>): st
     const candidate = locale.toLowerCase();
     return candidate === normalized || candidate === base;
   });
-  if (exact || TRADITIONAL_CHINESE.test(normalized)) return exact;
+  if (exact) return exact;
+  // 繁體標籤（zh-Hant、zh-HK、zh-MO、zh-TW-u-…）：有 zh-TW 目錄就用它；
+  // 沒有就維持原行為（回傳 undefined，不退回簡體 zh）。
+  if (TRADITIONAL_CHINESE.test(normalized)) {
+    return supported.find((locale) => locale.toLowerCase() === "zh-tw");
+  }
   return supported.find((locale) => locale.toLowerCase() === language);
 }
 
